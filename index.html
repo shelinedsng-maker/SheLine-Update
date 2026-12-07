@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id">
 <head>
-<script>var APPV="202612071730";(function(){try{var m=JSON.parse(localStorage.getItem("shl_otam")||"null"),o=localStorage.getItem("shl_ota");if(!m||!o)return;if(String(m.v)<=APPV){if(String(m.v)<APPV){localStorage.removeItem("shl_ota");localStorage.removeItem("shl_otam");localStorage.removeItem("shl_try")}return}if(localStorage.getItem("shl_try")===String(m.v)){localStorage.removeItem("shl_ota");localStorage.removeItem("shl_otam");localStorage.removeItem("shl_try");return}localStorage.setItem("shl_try",String(m.v));try{sessionStorage.setItem("shl_home",location.href)}catch(e){}window.stop();location.replace(URL.createObjectURL(new Blob([o],{type:"text/html"})))}catch(e){}})()</script>
+<script>var APPV="202612071800";(function(){try{var m=JSON.parse(localStorage.getItem("shl_otam")||"null"),o=localStorage.getItem("shl_ota");if(!m||!o)return;if(String(m.v)<=APPV){if(String(m.v)<APPV){localStorage.removeItem("shl_ota");localStorage.removeItem("shl_otam");localStorage.removeItem("shl_try")}return}if(localStorage.getItem("shl_try")===String(m.v)){localStorage.removeItem("shl_ota");localStorage.removeItem("shl_otam");localStorage.removeItem("shl_try");return}localStorage.setItem("shl_try",String(m.v));try{sessionStorage.setItem("shl_home",location.href)}catch(e){}window.stop();location.replace(URL.createObjectURL(new Blob([o],{type:"text/html"})))}catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14212b">
@@ -1347,7 +1347,7 @@ async function syTab(T,sv,mode,st){const y=SY();y.hp=y.hp||{};const first=!y.hp[
   else y.ver[T.t]=sv[T.t];
   const G2=syGrp(T,T.get()),h2={};Object.keys(G2).forEach(g=>{h2[g]=syGH(G2[g])});y.hp[T.t]=h2}
 async function sySync(quiet,mode){const y=SY();if(!y.url||!y.role||SYBUSY)return false;SYBUSY=true;const st={t:0,n:0,f:0};let err="";
-  try{if(!quiet)toast("Menyinkronkan dengan pusat data...");syStamp();
+  try{await empLoad();if(!quiet)toast("Menyinkronkan dengan pusat data...");syStamp();
     const v=await api({act:"ver"});if(v.err)throw new Error(v.msg||v.err);if(v.role&&(v.role!==y.role||npt(v.pt)!==npt(y.pt))){y.role=v.role;y.pt=v.pt||""}
     const sv=v.ver||{},BK=SYTB.find(t=>t.t==="Berkas");
     await syTab(BK,sv,mode,st);
@@ -1597,7 +1597,7 @@ function empCard(){const n=EMP.length,x=(S.empx||[]).length,ro=roN();return`<div
 Object.assign(ACT,{empimp:()=>$("#empf").click(),
 mo_wpick:v=>{wcap();const r=empAll().find(x=>String(x[0])===v);if(!r)return;WK.n=r[1];WK.jab=empTc(r[2]);EQ="";wshow()},
 });
-const _mows=ACT.mo_ws;ACT.mo_ws=()=>{if(WK&&$("#w_n")){wcap();const sv=$("#w_sv");if(sv&&sv.checked&&WK.n&&WK.i<0){const nm=WK.n.toLowerCase();if(!empAll().some(r=>String(r[1]).toLowerCase()===nm&&npt(r[3])===npt(MN.pt))){S.empx=S.empx||[];S.empx.push(["x"+uid(),WK.n,String(WK.jab||"").toUpperCase(),MN.pt||"",MN.es||"",MN.es||"",MN.af||""]);save()}}}_mows()};
+const _mows=ACT.mo_ws;ACT.mo_ws=()=>{if(WK&&$("#w_n")){wcap();const sv=$("#w_sv");if(sv&&sv.checked&&WK.n&&WK.i<0){const nm=WK.n.toLowerCase();if(!empAll().some(r=>String(r[1]).toLowerCase()===nm&&npt(r[3])===npt(MN.pt))){S.empx=S.empx||[];S.empx.push(["x"+uid(),WK.n,String(WK.jab||"").toUpperCase(),npt(MN.pt)||myPT(),String(MN.es||"").toUpperCase(),MN.es||"",MN.af||""]);save()}}}_mows()};
 document.addEventListener("input",e=>{if(e.target.id==="w_q"){EQ=e.target.value;empRef()}});
 document.addEventListener("change",async e=>{const t=e.target;if(t.id==="w_ej"){EJ=t.value;empRef();return}
   if(t.id!=="empf")return;const f=t.files[0];t.value="";if(!f)return;toast("Membaca data karyawan...");
@@ -1609,12 +1609,14 @@ document.addEventListener("change",async e=>{const t=e.target;if(t.id==="w_ej"){
       const og=String(c.og>=0?r[c.og]||"":""),em=/Estate\s+(.+?)(?:\s+Afdeling|\s+Kemandoran|$)/i.exec(og),am=/Afdeling\s+(\S+)/i.exec(og);
       out.push([id,nm,String(r[c.jb]||"").trim().toUpperCase(),pt,String(c.lc>=0?r[c.lc]||"":"").trim(),em?em[1].trim():"",am?am[1]:""])});
     if(!out.length)throw new Error("Tidak ada karyawan yang terbaca"+(me?" untuk PT "+me:"")+".");
-    await idb("put","file","emp",new Blob([JSON.stringify(out)],{type:"application/json"}));EMP=out;EMPL=true;R();toast(out.length+" karyawan dimuat")}
+    const ps=new Set(out.map(r=>npt(r[3]))),nm=new Set(out.map(r=>npt(r[3])+"|"+String(r[1]).toLowerCase()));EMP=EMP.filter(r=>!ps.has(npt(r[3]))).concat(out);S.empx=(S.empx||[]).filter(r=>!nm.has(npt(r[3])+"|"+String(r[1]).toLowerCase()));save();await idb("put","file","emp",new Blob([JSON.stringify(EMP)],{type:"application/json"}));EMPL=true;try{syncSoon()}catch(e){}R();toast(out.length+" karyawan dimuat")}
   catch(x){toast(x.message||"Gagal membaca file")}});
 
 function empDL(){const pt=npt((MN||{}).pt),es=String((MN||{}).es||"").toUpperCase().replace(/\s+/g,""),A=empAll().filter(r=>!pt||npt(r[3])===pt),E=[...new Set(A.map(r=>r[4]).filter(Boolean))].sort(),F=[...new Set(A.filter(r=>!es||String(r[4]).toUpperCase()===es).map(r=>r[6]).filter(Boolean))].sort((a,b)=>(+a||0)-(+b||0)||String(a).localeCompare(b));
   return`<datalist id="dl_mes">${E.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="dl_maf">${F.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`}
 document.addEventListener("change",e=>{if(["m_pt","m_es"].includes(e.target.id)&&MN){mcap();const h=document.createElement("div");h.innerHTML=empDL();["dl_mes","dl_maf"].forEach((id,i)=>{const o=document.getElementById(id);if(o)o.innerHTML=h.children[i].innerHTML})}});
+
+SYTB.push({t:"Karyawan",pt:o=>o.pt,mod:()=>"Lainnya",get:()=>empAll().map(r=>({i:r[0],n:r[1],j:r[2],pt:r[3],es:r[4],en:r[5],af:r[6]})),set:v=>{EMP=v.map(o=>[o.i,o.n,o.j,o.pt,o.es,o.en,o.af]);S.empx=[];EMPL=true;idb("put","file","emp",new Blob([JSON.stringify(EMP)],{type:"application/json"})).catch(()=>{})},head:["ID","Nama","Jabatan","PT","Estate","Nama Estate","Afdeling"],row:o=>[o.i,o.n,o.j,o.pt,o.es,o.en,o.af]});
 empLoad();
 
 try{localStorage.removeItem("shl_try")}catch(e){}
