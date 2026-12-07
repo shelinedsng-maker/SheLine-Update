@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id">
 <head>
-<script>var APPV="202612072350";(function(){try{var m=JSON.parse(localStorage.getItem("shl_otam")||"null"),o=localStorage.getItem("shl_ota");if(!m||!o)return;if(String(m.v)<=APPV){if(String(m.v)<APPV){localStorage.removeItem("shl_ota");localStorage.removeItem("shl_otam");localStorage.removeItem("shl_try")}return}if(localStorage.getItem("shl_try")===String(m.v)){localStorage.removeItem("shl_ota");localStorage.removeItem("shl_otam");localStorage.removeItem("shl_try");return}localStorage.setItem("shl_try",String(m.v));try{sessionStorage.setItem("shl_home",location.href)}catch(e){}window.stop();location.replace(URL.createObjectURL(new Blob([o],{type:"text/html"})))}catch(e){}})()</script>
+<script>var APPV="202612080010";(function(){try{var m=JSON.parse(localStorage.getItem("shl_otam")||"null"),o=localStorage.getItem("shl_ota");if(!m||!o)return;if(String(m.v)<=APPV){if(String(m.v)<APPV){localStorage.removeItem("shl_ota");localStorage.removeItem("shl_otam");localStorage.removeItem("shl_try")}return}if(localStorage.getItem("shl_try")===String(m.v)){localStorage.removeItem("shl_ota");localStorage.removeItem("shl_otam");localStorage.removeItem("shl_try");return}localStorage.setItem("shl_try",String(m.v));try{sessionStorage.setItem("shl_home",location.href)}catch(e){}window.stop();location.replace(URL.createObjectURL(new Blob([o],{type:"text/html"})))}catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14212b">
@@ -1613,22 +1613,22 @@ document.addEventListener("change",async e=>{const t=e.target;if(t.id==="w_ej"){
     const ps=new Set(out.map(r=>npt(r[3]))),nm=new Set(out.map(r=>npt(r[3])+"|"+String(r[1]).toLowerCase()));EMP=EMP.filter(r=>!ps.has(npt(r[3]))).concat(out);S.empx=(S.empx||[]).filter(r=>!nm.has(npt(r[3])+"|"+String(r[1]).toLowerCase()));save();await idb("put","file","emp",new Blob([JSON.stringify(EMP)],{type:"application/json"}));EMPL=true;try{syncSoon()}catch(e){}R();toast(out.length+" karyawan dimuat")}
   catch(x){toast(x.message||"Gagal membaca file")}});
 
-const EST0={BPN:{SM1:["Sungai Mangkupa 1",[12,13,14]],SM2:["Sungai Mangkupa 2",[8,9,10,11]],TL1:["Tepian Langsat 1",[1,2,3]],DP1:["Danau Padang 1",[4,5,6,7]],KT1:["Kemitraan Tepian 1",[1,2,3,4]]},BAS:{BA1:["Baay 1",[1,2,3,5]],KR1:["Kemitraan Karangan 1",[4]],KR2:["Kemitraan Karangan 2",[9]],KR3:["Kemitraan Karangan 3",[9]],MB1:["Muara Bulan 1",[6,7,8,9]]},DIL:{MSE:["Metun Sajau",[1,2,3,4,5,6]],KB1:["Kemitraan Bulungan 1",[1,2]],KB2:["Kemitraan Bulungan 2",[1]]},PUL:{BR1:["Kaltim PUL",[2]]}};
+const EST0={BPN:{SM1:["Sungai Mangkupa 1",[12,13,14]],SM2:["Sungai Mangkupa 2",[8,9,10,11]],TL1:["Tepian Langsat 1",[1,2,3]],DP1:["Danau Padang 1",[4,5,6,7]],KT1:["Kemitraan Tepian 1",[1,2,3,4]],MLY:["",[]],PKS9:["",[]],"KB-BPN":["",[]]},BAS:{BA1:["Baay 1",[1,2,3,5]],KR1:["Kemitraan Karangan 1",[4]],KR2:["Kemitraan Karangan 2",[9]],KR3:["Kemitraan Karangan 3",[9]],MB1:["Muara Bulan 1",[6,7,8,9]],PKS10:["",[]],"KB-BAS":["",[]]},DIL:{MSE:["Metun Sajau",[1,2,3,4,5,6]],KB1:["Kemitraan Bulungan 1",[1,2]],KB2:["Kemitraan Bulungan 2",[1]],"KBB-MS":["",[]]},PUL:{BR1:["Kaltim PUL",[2]]}};
 function empLists(){const m=MN||{},pt=npt(m.pt),es=String(m.es||"").toUpperCase().replace(/\s+/g,""),A=empAll().filter(r=>!pt||npt(r[3])===pt),E={},AF={};
   const add=(c,n,a)=>{if(!c)return;if(!E[c])E[c]=n||"";if(!AF[c])AF[c]=new Set();if(a!==""&&a!=null)AF[c].add(String(a))};
-  Object.keys(EST0).forEach(k=>{if(!pt||npt(k)===pt)Object.entries(EST0[k]).forEach(([c,v])=>v[1].forEach(a=>add(c,v[0],a)))});
+  Object.keys(EST0).forEach(k=>{if(!pt||npt(k)===pt)Object.entries(EST0[k]).forEach(([c,v])=>{add(c,v[0],"");v[1].forEach(a=>add(c,v[0],a))})});
   (S.estx||[]).forEach(x=>{if(!pt||npt(x[0])===pt)add(String(x[1]).toUpperCase(),x[2],x[3])});
-  A.forEach(r=>{if(r[6]!==""&&r[6]!=null)add(String(r[4]).toUpperCase(),(EST0[npt(r[3])]||{})[String(r[4]).toUpperCase()]?null:r[5],r[6])});
-  const keep=new Set((S.estx||[]).filter(x=>!pt||npt(x[0])===pt).map(x=>String(x[1]).toUpperCase()));Object.keys(E).forEach(c=>{if(!AF[c].size&&!keep.has(c))delete E[c]});
+  A.forEach(r=>{if(r[4])add(String(r[4]).toUpperCase(),(EST0[npt(r[3])]||{})[String(r[4]).toUpperCase()]?null:r[5],r[6])});
+  
   const F=[...(AF[es]||[])].sort((a,b)=>(+a||0)-(+b||0)||String(a).localeCompare(b));return{E,F}}
 function empOpts(id,cur,items){cur=String(cur||"");const L=items.slice();if(cur&&!L.some(x=>x[0]===cur))L.unshift([cur,cur]);return`<option value="">- Pilih -</option>`+L.map(x=>`<option value="${esc(x[0])}"${x[0]===cur?" selected":""}>${esc(x[1])}</option>`).join("")+(id==="m_pt"?"":`<option value="__new">+ Tambah ${id==="m_es"?"estate":"afdeling"} baru...</option>`)}
 function empSel(o){const {E,F}=empLists(),ek=Object.keys(E).sort();
   if(!ek.length)return`<label>Estate (kode)</label><input id="m_es" value="${esc(o.es||"")}" placeholder="Contoh: SM1"><label>Afdeling</label><input id="m_af" value="${esc(o.af||"")}" placeholder="Contoh: 13">`;
-  return`<label>Estate (kode)</label><select id="m_es">${empOpts("m_es",o.es,ek.map(k=>[k,E[k]?k+" - "+E[k]:k]))}</select><label>Afdeling</label><select id="m_af">${empOpts("m_af",o.af,F.map(k=>[k,"Afdeling "+k]))}</select>`}
+  return`<label>Estate (kode)</label><select id="m_es">${empOpts("m_es",o.es,ek.map(k=>[k,k]))}</select><label>Afdeling</label><select id="m_af">${empOpts("m_af",o.af,F.map(k=>[k,k]))}</select>`}
 document.addEventListener("change",e=>{const t=e.target;if((t.id==="m_es"||t.id==="m_af")&&t.value==="__new"){const f=t.id==="m_es"?"Kode estate baru, contoh: SM3":"Afdeling baru, contoh: 15";t.outerHTML=`<input id="${t.id}" placeholder="${f}" autocomplete="off">`;const n=$("#"+t.id);if(n)n.focus();return}
   if((t.id==="m_es"||t.id==="m_af")&&t.tagName==="INPUT"&&t.value.trim()&&MN){mcap();const pt=npt(MN.pt)||myPT()||"",es=String(MN.es||"").toUpperCase(),af=String(MN.af||"");if(es){const {E,F}=empLists();const ex=t.id==="m_es"?E[es]!==undefined:F.includes(af);if(!ex&&(t.id==="m_es"||af)){S.estx=S.estx||[];S.estx.push([pt,es,"",t.id==="m_af"?af:""]);save();toast("Disimpan ke daftar pilihan")}}}
-if(["m_pt","m_es"].includes(e.target.id)&&MN){mcap();const es=$("#m_es"),af=$("#m_af");if(!es)return;const {E,F}=empLists(),ek=Object.keys(E).sort();if(e.target.id==="m_pt"&&es.tagName==="SELECT"){es.innerHTML=empOpts("m_es",MN.es,ek.map(k=>[k,E[k]?k+" - "+E[k]:k]))}
-  if(af&&af.tagName==="SELECT"){const keep=F.includes(MN.af)?MN.af:"";af.innerHTML=empOpts("m_af",keep,F.map(k=>[k,"Afdeling "+k]));MN.af=keep}}});
+if(["m_pt","m_es"].includes(e.target.id)&&MN){mcap();const es=$("#m_es"),af=$("#m_af");if(!es)return;const {E,F}=empLists(),ek=Object.keys(E).sort();if(e.target.id==="m_pt"&&es.tagName==="SELECT"){es.innerHTML=empOpts("m_es",MN.es,ek.map(k=>[k,k]))}
+  if(af&&af.tagName==="SELECT"){const keep=F.includes(MN.af)?MN.af:"";af.innerHTML=empOpts("m_af",keep,F.map(k=>[k,k]));MN.af=keep}}});
 
 SYTB.push({t:"Karyawan",pt:o=>o.pt,mod:()=>"Lainnya",get:()=>empAll().map(r=>({i:r[0],n:r[1],j:r[2],pt:r[3],es:r[4],en:r[5],af:r[6]})),set:v=>{EMP=v.map(o=>[o.i,o.n,o.j,o.pt,o.es,o.en,o.af]);S.empx=[];EMPL=true;idb("put","file","emp",new Blob([JSON.stringify(EMP)],{type:"application/json"})).catch(()=>{})},head:["ID","Nama","Jabatan","PT","Estate","Nama Estate","Afdeling"],row:o=>[o.i,o.n,o.j,o.pt,o.es,o.en,o.af]});
 empLoad();
